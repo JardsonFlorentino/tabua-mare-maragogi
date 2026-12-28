@@ -17,7 +17,7 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
 
   return (
     <div className="flex flex-col gap-3.5 px-3.5 pb-28">
-      <header className="safe-top flex items-center justify-between pt-2">
+      <header className="safe-top flex items-center justify-between">
         <div>
           <h1 className="text-[18px] font-bold tracking-tight text-white">Clima em Maragogi</h1>
           <p className="text-xs text-sky-200/65">

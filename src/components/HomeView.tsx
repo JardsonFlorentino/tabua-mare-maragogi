@@ -189,7 +189,7 @@ export function HomeView({
         onTouchEnd={handleTopTouchEnd}
       >
       {/* Top Bar + Interactive Date Pill */}
-      <header className="safe-top flex items-center justify-between gap-2 pt-2">
+      <header className="safe-top flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-400/12 text-cyan-300">
             <Waves size={17} strokeWidth={2.2} />

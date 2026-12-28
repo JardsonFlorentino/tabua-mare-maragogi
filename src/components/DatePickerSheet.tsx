@@ -118,7 +118,7 @@ export function DatePickerSheet({
       aria-label="Selecionar data"
     >
       <div
-        className="safe-bottom w-full max-w-md rounded-t-3xl border-t border-sky-300/20 bg-[#071C31] px-3.5 pb-4 pt-3 shadow-[0_-18px_48px_rgba(0,0,0,0.65)]"
+        className="safe-bottom w-full max-w-md rounded-t-3xl border-t border-sky-300/20 bg-[#071C31] px-3.5 pt-3 shadow-[0_-18px_48px_rgba(0,0,0,0.65)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle */}

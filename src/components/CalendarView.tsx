@@ -70,7 +70,7 @@ export function CalendarView({
 
   return (
     <div className="flex flex-col gap-3.5 px-3.5 pb-28">
-      <header className="safe-top pt-2">
+      <header className="safe-top">
         <h1 className="text-[18px] font-bold tracking-tight text-white">Calendário de Marés</h1>
         <p className="text-xs text-sky-200/65">Toque em um dia para abrir a curva completa</p>
       </header>

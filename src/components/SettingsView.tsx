@@ -19,7 +19,7 @@ export function SettingsView({ settings, onUpdateSettings }: SettingsViewProps) 
 
   return (
     <div className="flex flex-col gap-3.5 px-3.5 pb-28">
-      <header className="safe-top pt-2">
+      <header className="safe-top">
         <h1 className="text-[18px] font-bold tracking-tight text-white">Ajustes</h1>
         <p className="text-xs text-sky-200/65">Personalize seu app para caminhadas</p>
       </header>

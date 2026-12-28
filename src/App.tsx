@@ -74,7 +74,7 @@ export default function App() {
         </main>
 
         {/* Floating Glass Bottom Dock */}
-        <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md px-3.5 pb-2.5">
+        <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md px-3.5">
           <nav
             aria-label="Navegação principal"
             className="pointer-events-auto rounded-2xl border border-sky-300/[0.15] bg-[#06182B]/88 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl"
