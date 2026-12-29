@@ -494,7 +494,7 @@ export function HomeView({
                   type="button"
                   onClick={() => {
                     onSelectDate(item.dateISO)
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                    document.getElementById('app-scroll')?.scrollTo({ top: 0, behavior: 'smooth' })
                   }}
                   className={`flex w-full items-center justify-between gap-2 py-2 text-left transition first:pt-0 last:pb-0 active:opacity-75 ${
                     active ? 'text-cyan-200' : ''

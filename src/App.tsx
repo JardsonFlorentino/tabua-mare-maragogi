@@ -26,18 +26,26 @@ export default function App() {
   const [tab, setTab] = useState<TabKey>('home')
   const [selectedDate, setSelectedDate] = useState<string>(() => clampDateISO(now.dateISO))
 
+  const switchTab = (next: TabKey) => {
+    setTab(next)
+    document.getElementById('app-scroll')?.scrollTo({ top: 0 })
+  }
+
   const handleSelectDate = (dateISO: string) => {
     setSelectedDate(clampDateISO(dateISO))
   }
 
   const handlePickFromCalendar = (dateISO: string) => {
     setSelectedDate(clampDateISO(dateISO))
-    setTab('home')
+    switchTab('home')
   }
 
   return (
-    <div className="min-h-dvh bg-[#030E1A] text-slate-100">
-      <div className="ocean-canvas mx-auto flex min-h-dvh max-w-md flex-col shadow-[0_0_70px_rgba(0,0,0,0.75)]">
+    <div className="h-dvh overflow-hidden bg-[#030E1A] text-slate-100">
+      <div
+        id="app-scroll"
+        className="ocean-canvas mx-auto flex h-dvh max-w-md flex-col overflow-y-auto overscroll-none shadow-[0_0_70px_rgba(0,0,0,0.75)]"
+      >
         <main className="flex-1">
           {tab === 'home' && (
             <HomeView
@@ -46,7 +54,7 @@ export default function App() {
               now={now}
               weather={weather}
               settings={settings}
-              onOpenWeather={() => setTab('weather')}
+              onOpenWeather={() => switchTab('weather')}
             />
           )}
 
@@ -86,7 +94,7 @@ export default function App() {
                   <button
                     key={key}
                     type="button"
-                    onClick={() => setTab(key)}
+                    onClick={() => switchTab(key)}
                     className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 transition active:scale-95 ${
                       active
                         ? 'bg-cyan-400/18 text-cyan-200 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.28)]'

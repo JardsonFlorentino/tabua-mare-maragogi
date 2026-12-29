@@ -12,7 +12,10 @@
 
 @layer base {
   html,
-  body {
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
     background-color: #041322;
     color: #F1F5F9;
     font-family: var(--font-sans);
@@ -20,6 +23,12 @@
     scrollbar-width: none;
     -ms-overflow-style: none;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  #app-scroll {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   html::-webkit-scrollbar,
@@ -46,7 +55,7 @@
 }
 
 .safe-top {
-  padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.85rem);
 }
 
 .safe-bottom {
