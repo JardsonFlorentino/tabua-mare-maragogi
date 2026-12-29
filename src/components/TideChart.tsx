@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { Moon, Sunrise, Sunset } from 'lucide-react'
 import {
   getDayEvents,
   getTideAtMinute,
@@ -333,16 +334,45 @@ export function TideChart({
         ))}
       </svg>
 
-      {/* Subtle footer bar */}
-      <div className="flex items-center justify-between border-t border-sky-300/[0.1] bg-[#051526] px-3.5 py-2 text-[11px] text-sky-200/70">
-        <span>
-          {isScrubbing
-            ? 'Solte para voltar ao horário atual'
-            : 'Deslize na curva para consultar qualquer hora'}
-        </span>
-        <span className="tabular-nums text-sky-200/80">
-          {astronomy.sunriseLabel} – {astronomy.sunsetLabel}
-        </span>
+      {/* Clean 3-column astronomical footer bar */}
+      <div className="border-t border-sky-300/[0.1] bg-[#051526]">
+        {isScrubbing ? (
+          <div className="py-2.5 text-center text-[11px] font-medium text-cyan-200">
+            Solte para voltar ao horário atual
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 divide-x divide-sky-300/[0.08] py-2">
+            <div className="flex flex-col items-center gap-0.5 px-1">
+              <span className="inline-flex items-center gap-1 text-[10px] text-sky-200/65">
+                <Sunrise size={12} className="text-amber-300" />
+                Nascer do sol
+              </span>
+              <span className="tabular-nums text-[12px] font-semibold text-white">
+                {astronomy.sunriseLabel}
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center gap-0.5 px-1">
+              <span className="inline-flex items-center gap-1 text-[10px] text-sky-200/65">
+                <Sunset size={12} className="text-orange-300" />
+                Pôr do sol
+              </span>
+              <span className="tabular-nums text-[12px] font-semibold text-white">
+                {astronomy.sunsetLabel}
+              </span>
+            </div>
+
+            <div className="flex flex-col items-center gap-0.5 px-1">
+              <span className="inline-flex items-center gap-1 text-[10px] text-sky-200/65">
+                <Moon size={12} className="text-sky-300" />
+                Lua aparece
+              </span>
+              <span className="tabular-nums text-[12px] font-semibold text-white">
+                {astronomy.moonriseLabel ?? '—'}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

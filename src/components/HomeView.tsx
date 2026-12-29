@@ -7,9 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  CloudRain,
+  Droplets,
   Footprints,
-  Sunrise,
   Waves,
   Wind,
 } from 'lucide-react'
@@ -279,7 +278,7 @@ export function HomeView({
                   </span>
                   <span className="text-sky-200/35">•</span>
                   <span className="inline-flex items-center gap-0.5">
-                    <CloudRain size={10} className="text-sky-300" />
+                    <Droplets size={10} className="text-sky-300" />
                     {dayWeather.rainProb}%
                   </span>
                 </div>
@@ -290,23 +289,15 @@ export function HomeView({
           </div>
         </button>
 
-        {/* Moon & Sun */}
-        <div className="flex items-center gap-2 px-3 py-2">
-          <MoonIcon phase={astronomy.moonPhase} size={24} />
+        {/* Moon (clean, breathing room) */}
+        <div className="flex items-center gap-2.5 px-3 py-2">
+          <MoonIcon phase={astronomy.moonPhase} size={28} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-baseline gap-1 leading-tight">
-              <span className="truncate text-[12px] font-semibold text-white">
-                {astronomy.moonName}
-              </span>
-              <span className="tabular-nums shrink-0 text-[10.5px] font-semibold text-cyan-200/85">
-                {astronomy.moonFraction}%
-              </span>
+            <div className="truncate text-[12.5px] font-semibold leading-tight text-white">
+              {astronomy.moonName}
             </div>
-            <div className="tabular-nums mt-0.5 flex items-center gap-1 text-[10.5px] text-sky-200/65">
-              <Sunrise size={10} className="shrink-0 text-amber-300/90" />
-              <span className="truncate">
-                {astronomy.sunriseLabel} – {astronomy.sunsetLabel}
-              </span>
+            <div className="tabular-nums mt-0.5 text-[10.5px] font-medium text-cyan-200/85">
+              {astronomy.moonFraction}% iluminada
             </div>
           </div>
         </div>

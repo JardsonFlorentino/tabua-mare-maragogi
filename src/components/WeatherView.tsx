@@ -1,4 +1,4 @@
-import { CloudRain, Droplets, RefreshCw, Sunrise, Sunset, Thermometer, Wind } from 'lucide-react'
+import { Droplets, RefreshCw, Sunrise, Sunset, Thermometer, Wind } from 'lucide-react'
 import type { WeatherPayload } from '../lib/weather'
 import { getAstronomyForDate } from '../lib/astronomy'
 import { formatShortDatePT, formatWeekdayPT } from '../lib/tideEngine'
@@ -109,47 +109,93 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
             <div className="flex flex-col items-center">
               <MoonIcon phase={astro.moonPhase} size={18} />
               <div className="tabular-nums mt-0.5 text-xs font-semibold text-white">
-                {astro.moonFraction}%
+                {astro.moonName} {astro.moonFraction}%
               </div>
-              <div className="truncate text-[10px] text-sky-200/60">{astro.moonName}</div>
+              <div className="tabular-nums text-[10px] text-sky-200/65">
+                {astro.moonriseLabel ? `Aparece ${astro.moonriseLabel}` : '—'}
+              </div>
             </div>
           </section>
 
-          {/* 7-day Forecast */}
-          <section className="rounded-3xl border border-sky-300/[0.12] bg-[#081F36]/80 p-3.5 backdrop-blur-md">
-            <h2 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider text-sky-200/70">
-              Próximos 7 dias
-            </h2>
-            <div className="divide-y divide-sky-300/[0.08]">
-              {weather.daily.slice(0, 7).map((day, idx) => (
-                <div
-                  key={day.dateISO}
-                  className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-semibold text-white">
-                      {idx === 0 ? 'Hoje' : formatWeekdayPT(day.dateISO).split('-')[0]}
-                    </div>
-                    <div className="text-[11px] text-sky-200/60">
-                      {formatShortDatePT(day.dateISO).slice(0, 6)}
-                    </div>
-                  </div>
+          {/* 7-day Forecast (Apple Weather style) */}
+          {(() => {
+            const weekDays = weather.daily.slice(0, 7)
+            const weekMin = Math.min(...weekDays.map((d) => d.tempMin))
+            const weekMax = Math.max(...weekDays.map((d) => d.tempMax))
+            const span = Math.max(1, weekMax - weekMin)
 
-                  <WeatherGlyph kind={day.icon} size={22} />
+            return (
+              <section className="rounded-3xl border border-sky-300/[0.12] bg-[#081F36]/80 p-3.5 backdrop-blur-md">
+                <h2 className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-sky-200/70">
+                  Próximos 7 dias
+                </h2>
 
-                  <div className="flex w-12 items-center justify-end gap-1 text-[11px] text-cyan-300">
-                    <CloudRain size={12} />
-                    <span className="tabular-nums">{day.rainProb}%</span>
-                  </div>
-
-                  <div className="tabular-nums w-16 text-right text-[13px] font-semibold text-white">
-                    {day.tempMax}°{' '}
-                    <span className="font-normal text-sky-200/55">{day.tempMin}°</span>
-                  </div>
+                {/* Aligned column headers */}
+                <div className="mb-1 grid grid-cols-[minmax(0,1fr)_44px_76px_100px] items-center gap-1.5 border-b border-sky-300/[0.08] pb-1.5 text-[10px] font-semibold uppercase tracking-wide text-sky-200/50">
+                  <span>Dia</span>
+                  <span className="text-center">Chuva</span>
+                  <span className="text-center">Vento</span>
+                  <span className="text-center">Temp</span>
                 </div>
-              ))}
-            </div>
-          </section>
+
+                <div className="divide-y divide-sky-300/[0.08]">
+                  {weekDays.map((day, idx) => {
+                    const leftPct = ((day.tempMin - weekMin) / span) * 100
+                    const widthPct = Math.max(12, ((day.tempMax - day.tempMin) / span) * 100)
+
+                    return (
+                      <div
+                        key={day.dateISO}
+                        className="grid grid-cols-[minmax(0,1fr)_44px_76px_100px] items-center gap-1.5 py-2.5 last:pb-0"
+                      >
+                        {/* Day + date */}
+                        <div className="min-w-0">
+                          <div className="truncate text-[13px] font-semibold text-white">
+                            {idx === 0 ? 'Hoje' : formatWeekdayPT(day.dateISO).split('-')[0]}
+                          </div>
+                          <div className="text-[11px] text-sky-200/60">
+                            {formatShortDatePT(day.dateISO).slice(0, 6)}
+                          </div>
+                        </div>
+
+                        {/* Weather icon + rain % underneath */}
+                        <div className="flex flex-col items-center justify-center">
+                          <WeatherGlyph kind={day.icon} size={20} />
+                          <span className="tabular-nums mt-0.5 text-[10px] font-semibold leading-none text-cyan-300">
+                            {day.rainProb > 0 ? `${day.rainProb}%` : '—'}
+                          </span>
+                        </div>
+
+                        {/* Single-line wind pill */}
+                        <div className="flex justify-center">
+                          <span className="tabular-nums inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-sky-300/[0.1] bg-[#041322]/45 px-2 py-0.5 text-[10.5px] font-medium text-sky-100/85">
+                            <Wind size={10} className="shrink-0 text-teal-300" />
+                            {day.windMax} km/h
+                          </span>
+                        </div>
+
+                        {/* Min - gradient range bar - Max */}
+                        <div className="flex items-center gap-1.5">
+                          <span className="tabular-nums w-6 text-right text-[11.5px] text-sky-200/65">
+                            {day.tempMin}°
+                          </span>
+                          <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.1]">
+                            <div
+                              className="absolute inset-y-0 rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-amber-300"
+                              style={{ left: `${leftPct}%`, width: `${Math.min(100 - leftPct, widthPct)}%` }}
+                            />
+                          </div>
+                          <span className="tabular-nums w-6 text-right text-[12px] font-bold text-white">
+                            {day.tempMax}°
+                          </span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+            )
+          })()}
         </>
       )}
     </div>
