@@ -304,14 +304,16 @@ export function getWalkingWindows(dateISO: string, maxHeight: number): WalkingWi
   return windows
 }
 
-export type WalkingPeriodFilter = 'daylight' | 'morning' | 'afternoon' | 'any'
+export type WalkingPeriodFilter = 'daylight' | 'morning' | 'afternoon' | 'custom' | 'any'
 
 export function getFilteredWalkingWindows(
   dateISO: string,
   maxHeight: number,
   period: WalkingPeriodFilter,
   sunriseMinutes: number,
-  sunsetMinutes: number
+  sunsetMinutes: number,
+  customStartMinute = 1020,
+  customEndMinute = 1200
 ): WalkingWindow[] {
   const [clipStart, clipEnd] =
     period === 'daylight'
@@ -320,7 +322,14 @@ export function getFilteredWalkingWindows(
         ? [sunriseMinutes, 720]
         : period === 'afternoon'
           ? [720, sunsetMinutes]
-          : [0, 1440]
+          : period === 'custom'
+            ? [
+                customStartMinute,
+                customEndMinute > customStartMinute
+                  ? customEndMinute
+                  : Math.min(1440, customStartMinute + 120),
+              ]
+            : [0, 1440]
 
   const baseWindows = getWalkingWindows(dateISO, maxHeight)
   const clipped: WalkingWindow[] = []

@@ -1,4 +1,5 @@
-import { CheckCircle2, Download, Footprints, Share, Smartphone, Waves } from 'lucide-react'
+import { CheckCircle2, Download, Footprints, Share, Smartphone } from 'lucide-react'
+import { minutesToTime } from '../lib/tideEngine'
 import type { AppSettings, WalkingPeriod } from '../hooks/useSettings'
 import { usePwaInstall } from '../hooks/usePwaInstall'
 
@@ -6,8 +7,15 @@ const PERIOD_OPTIONS: Array<{ value: WalkingPeriod; label: string }> = [
   { value: 'daylight', label: 'Luz do dia' },
   { value: 'morning', label: 'Manhã' },
   { value: 'afternoon', label: 'Tarde' },
+  { value: 'custom', label: 'Meu horário' },
   { value: 'any', label: '24h' },
 ]
+
+// Options every 30 min from 04:00 (240) to 23:30 (1410)
+const TIME_OPTIONS: number[] = []
+for (let m = 240; m <= 1410; m += 30) {
+  TIME_OPTIONS.push(m)
+}
 
 interface SettingsViewProps {
   settings: AppSettings
@@ -57,7 +65,7 @@ export function SettingsView({ settings, onUpdateSettings }: SettingsViewProps) 
           <span className="mb-2 block text-[12px] font-medium text-sky-100/90">
             Horário da caminhada
           </span>
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {PERIOD_OPTIONS.map((opt) => {
               const active = settings.walkingPeriod === opt.value
               return (
@@ -65,7 +73,7 @@ export function SettingsView({ settings, onUpdateSettings }: SettingsViewProps) 
                   key={opt.value}
                   type="button"
                   onClick={() => onUpdateSettings({ walkingPeriod: opt.value })}
-                  className={`rounded-xl border px-1.5 py-2 text-[11px] font-semibold transition active:scale-95 ${
+                  className={`flex-1 basis-[30%] rounded-xl border px-2 py-2 text-[11px] font-semibold transition active:scale-95 ${
                     active
                       ? 'border-cyan-300/60 bg-cyan-400/20 text-cyan-100'
                       : 'border-sky-300/[0.1] bg-[#041322]/45 text-sky-200/70 hover:text-white'
@@ -76,6 +84,47 @@ export function SettingsView({ settings, onUpdateSettings }: SettingsViewProps) 
               )
             })}
           </div>
+
+          {settings.walkingPeriod === 'custom' && (
+            <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-2xl border border-cyan-300/20 bg-[#041322]/55 p-2.5">
+              <label className="flex flex-col gap-1">
+                <span className="text-[10.5px] font-medium text-sky-200/70">Início</span>
+                <select
+                  value={settings.customStartMinute}
+                  onChange={(e) => {
+                    const start = Number(e.target.value)
+                    const patch: Partial<AppSettings> = { customStartMinute: start }
+                    if (settings.customEndMinute <= start) {
+                      patch.customEndMinute = Math.min(1410, start + 60)
+                    }
+                    onUpdateSettings(patch)
+                  }}
+                  className="tabular-nums rounded-xl border border-sky-300/[0.14] bg-[#081F36] px-2.5 py-2 text-[13px] font-semibold text-white outline-none focus:border-cyan-300"
+                >
+                  {TIME_OPTIONS.filter((m) => m < 1410).map((m) => (
+                    <option key={m} value={m} className="bg-[#081F36] text-white">
+                      {minutesToTime(m)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-[10.5px] font-medium text-sky-200/70">Fim</span>
+                <select
+                  value={settings.customEndMinute}
+                  onChange={(e) => onUpdateSettings({ customEndMinute: Number(e.target.value) })}
+                  className="tabular-nums rounded-xl border border-sky-300/[0.14] bg-[#081F36] px-2.5 py-2 text-[13px] font-semibold text-white outline-none focus:border-cyan-300"
+                >
+                  {TIME_OPTIONS.filter((m) => m > settings.customStartMinute).map((m) => (
+                    <option key={m} value={m} className="bg-[#081F36] text-white">
+                      {minutesToTime(m)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
         </div>
 
         <label className="mt-3.5 flex cursor-pointer items-center justify-between rounded-2xl border border-sky-300/[0.08] bg-[#041322]/45 px-3.5 py-2.5">
@@ -132,7 +181,11 @@ export function SettingsView({ settings, onUpdateSettings }: SettingsViewProps) 
       {/* Info Footer */}
       <section className="rounded-3xl border border-sky-300/[0.09] bg-[#081F36]/55 p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-white">
-          <Waves size={16} className="text-cyan-300" />
+          <img
+            src="/icon-192.png"
+            alt="Maré Maragogi"
+            className="h-5 w-5 rounded-md object-cover"
+          />
           Maré Maragogi
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-sky-200/65">

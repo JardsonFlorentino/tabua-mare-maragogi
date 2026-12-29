@@ -12,7 +12,6 @@ import {
   Moon,
   Sunrise,
   Sunset,
-  Waves,
   Wind,
 } from 'lucide-react'
 import {
@@ -34,7 +33,7 @@ import { getAstronomyForDate } from '../lib/astronomy'
 import type { WeatherPayload } from '../lib/weather'
 import type { AppSettings, WalkingPeriod } from '../hooks/useSettings'
 
-const PERIOD_LABELS: Record<WalkingPeriod, string> = {
+const PERIOD_LABELS: Record<Exclude<WalkingPeriod, 'custom'>, string> = {
   daylight: 'Luz do dia',
   morning: 'Manhã',
   afternoon: 'Tarde',
@@ -100,6 +99,11 @@ export function HomeView({
     [selectedDate, isToday, now.minuteOfDay]
   )
 
+  const activePeriodLabel =
+    settings.walkingPeriod === 'custom'
+      ? `${minutesToTime(settings.customStartMinute)}–${minutesToTime(settings.customEndMinute)}`
+      : PERIOD_LABELS[settings.walkingPeriod]
+
   const walkingWindows = useMemo(
     () =>
       getFilteredWalkingWindows(
@@ -107,7 +111,9 @@ export function HomeView({
         settings.walkingMaxHeight,
         settings.walkingPeriod,
         astronomy.sunriseMinutes,
-        astronomy.sunsetMinutes
+        astronomy.sunsetMinutes,
+        settings.customStartMinute,
+        settings.customEndMinute
       ),
     [
       selectedDate,
@@ -115,6 +121,8 @@ export function HomeView({
       settings.walkingPeriod,
       astronomy.sunriseMinutes,
       astronomy.sunsetMinutes,
+      settings.customStartMinute,
+      settings.customEndMinute,
     ]
   )
 
@@ -136,7 +144,9 @@ export function HomeView({
         settings.walkingMaxHeight,
         settings.walkingPeriod,
         astro.sunriseMinutes,
-        astro.sunsetMinutes
+        astro.sunsetMinutes,
+        settings.customStartMinute,
+        settings.customEndMinute
       )
       // Prefer longest window; break ties by lowest tide height
       const bestWindow =
@@ -159,7 +169,13 @@ export function HomeView({
     }
 
     return list
-  }, [now.dateISO, settings.walkingMaxHeight, settings.walkingPeriod])
+  }, [
+    now.dateISO,
+    settings.walkingMaxHeight,
+    settings.walkingPeriod,
+    settings.customStartMinute,
+    settings.customEndMinute,
+  ])
 
   const dayWeather = useMemo(
     () => weather?.daily.find((d) => d.dateISO === selectedDate) ?? null,
@@ -193,9 +209,11 @@ export function HomeView({
       {/* Top Bar + Interactive Date Pill */}
       <header className="safe-top flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-400/12 text-cyan-300">
-            <Waves size={17} strokeWidth={2.2} />
-          </div>
+          <img
+            src="/icon-192.png"
+            alt="Maré Maragogi"
+            className="h-8 w-8 shrink-0 rounded-xl border border-cyan-300/25 object-cover shadow-sm"
+          />
           <div className="min-w-0">
             <h1 className="truncate text-[15px] font-bold leading-tight tracking-tight text-white">
               Maré Maragogi
@@ -486,13 +504,13 @@ export function HomeView({
             Janelas de caminhada
           </h2>
           <span className="tabular-nums text-[11px] font-medium text-sky-200/65">
-            {PERIOD_LABELS[settings.walkingPeriod]} • até {formatHeight(settings.walkingMaxHeight)}
+            {activePeriodLabel} • até {formatHeight(settings.walkingMaxHeight)}
           </span>
         </div>
 
         {walkingWindows.length === 0 ? (
           <p className="text-xs text-sky-200/65">
-            Sem janela ≥ 20 min ({PERIOD_LABELS[settings.walkingPeriod].toLowerCase()}) abaixo de{' '}
+            Sem janela ≥ 20 min ({activePeriodLabel.toLowerCase()}) abaixo de{' '}
             {formatHeight(settings.walkingMaxHeight)}.
           </p>
         ) : (

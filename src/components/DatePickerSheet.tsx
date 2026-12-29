@@ -111,19 +111,16 @@ export function DatePickerSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3.5 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Selecionar data"
     >
       <div
-        className="safe-bottom w-full max-w-md rounded-t-3xl border-t border-sky-300/20 bg-[#071C31] px-3.5 pt-3 shadow-[0_-18px_48px_rgba(0,0,0,0.65)]"
+        className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-sky-300/20 bg-[#071C31] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.72)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drag handle */}
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-sky-200/25" />
-
         {/* Header */}
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-[16px] font-bold text-white">Selecionar data</h2>
