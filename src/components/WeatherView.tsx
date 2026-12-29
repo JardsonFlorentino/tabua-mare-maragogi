@@ -112,7 +112,7 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
                 {astro.moonName} {astro.moonFraction}%
               </div>
               <div className="tabular-nums text-[10px] text-sky-200/65">
-                {astro.moonriseLabel ? `Aparece ${astro.moonriseLabel}` : '—'}
+                {astro.moonriseLabel ? `Nasce ${astro.moonriseLabel}` : '—'}
               </div>
             </div>
           </section>

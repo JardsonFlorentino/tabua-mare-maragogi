@@ -42,6 +42,7 @@ export default function App() {
 
   return (
     <div className="h-dvh overflow-hidden bg-[#030E1A] text-slate-100">
+      <div className="standalone-top-bar" aria-hidden="true" />
       <div
         id="app-scroll"
         className="ocean-canvas mx-auto flex h-dvh max-w-md flex-col overflow-y-auto overscroll-none shadow-[0_0_70px_rgba(0,0,0,0.75)]"

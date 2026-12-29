@@ -9,6 +9,9 @@ import {
   Clock,
   Droplets,
   Footprints,
+  Moon,
+  Sunrise,
+  Sunset,
   Waves,
   Wind,
 } from 'lucide-react'
@@ -246,59 +249,94 @@ export function HomeView({
         </div>
       </header>
 
-      {/* Compact Weather & Moon Strip (Top) */}
-      <section className="grid grid-cols-[1.15fr_1fr] divide-x divide-sky-300/[0.1] rounded-2xl border border-sky-300/[0.12] bg-[#081F36]/75 backdrop-blur-md">
-        {/* Weather (tappable) */}
-        <button
-          type="button"
-          onClick={onOpenWeather}
-          className="flex items-center gap-2 px-3 py-2 text-left transition active:bg-white/[0.04]"
-          aria-label="Abrir previsão do tempo"
-        >
-          <WeatherGlyph
-            kind={isToday && weather ? weather.current.icon : (dayWeather?.icon ?? 'partly-cloudy')}
-            size={22}
-            className="shrink-0"
-          />
-          <div className="min-w-0 flex-1">
-            {dayWeather ? (
-              <>
-                <div className="tabular-nums flex items-baseline gap-1 leading-tight">
-                  <span className="text-[13px] font-bold text-white">
-                    {isToday && weather ? `${weather.current.temp}°` : `${dayWeather.tempMax}°`}
-                  </span>
-                  <span className="text-[10.5px] text-sky-200/60">
-                    ({dayWeather.tempMax}°/{dayWeather.tempMin}°)
-                  </span>
-                </div>
-                <div className="tabular-nums mt-0.5 flex items-center gap-1.5 text-[10.5px] text-sky-100/75">
-                  <span className="inline-flex items-center gap-0.5">
-                    <Wind size={10} className="text-cyan-300" />
-                    {isToday && weather ? weather.current.windSpeed : dayWeather.windMax} km/h
-                  </span>
-                  <span className="text-sky-200/35">•</span>
-                  <span className="inline-flex items-center gap-0.5">
-                    <Droplets size={10} className="text-sky-300" />
-                    {dayWeather.rainProb}%
-                  </span>
-                </div>
-              </>
-            ) : (
-              <div className="text-[11px] text-sky-200/55">Clima offline</div>
-            )}
-          </div>
-        </button>
+      {/* Compact Weather & Moon Card + 3 Rounded Sun/Moon Mini-Tiles */}
+      <section className="rounded-2xl border border-sky-300/[0.12] bg-[#081F36]/80 p-2.5 backdrop-blur-md">
+        <div className="flex items-center justify-between gap-2 px-1 pb-2.5">
+          {/* Weather (tappable) */}
+          <button
+            type="button"
+            onClick={onOpenWeather}
+            className="flex min-w-0 items-center gap-2 text-left transition active:opacity-75"
+            aria-label="Abrir previsão do tempo"
+          >
+            <WeatherGlyph
+              kind={isToday && weather ? weather.current.icon : (dayWeather?.icon ?? 'partly-cloudy')}
+              size={24}
+              className="shrink-0"
+            />
+            <div className="min-w-0">
+              {dayWeather ? (
+                <>
+                  <div className="tabular-nums flex items-baseline gap-1 leading-tight">
+                    <span className="text-[13.5px] font-bold text-white">
+                      {isToday && weather ? `${weather.current.temp}°` : `${dayWeather.tempMax}°`}
+                    </span>
+                    <span className="text-[10.5px] text-sky-200/60">
+                      ({dayWeather.tempMax}°/{dayWeather.tempMin}°)
+                    </span>
+                  </div>
+                  <div className="tabular-nums mt-0.5 flex items-center gap-1.5 text-[10.5px] text-sky-100/75">
+                    <span className="inline-flex items-center gap-0.5">
+                      <Wind size={10} className="text-cyan-300" />
+                      {isToday && weather ? weather.current.windSpeed : dayWeather.windMax} km/h
+                    </span>
+                    <span className="text-sky-200/35">•</span>
+                    <span className="inline-flex items-center gap-0.5">
+                      <Droplets size={10} className="text-sky-300" />
+                      {dayWeather.rainProb}%
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <div className="text-[11px] text-sky-200/55">Clima offline</div>
+              )}
+            </div>
+          </button>
 
-        {/* Moon (clean, breathing room) */}
-        <div className="flex items-center gap-2.5 px-3 py-2">
-          <MoonIcon phase={astronomy.moonPhase} size={28} />
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[12.5px] font-semibold leading-tight text-white">
-              {astronomy.moonName}
+          {/* Moon */}
+          <div className="flex shrink-0 items-center gap-2">
+            <MoonIcon phase={astronomy.moonPhase} size={28} />
+            <div className="text-right">
+              <div className="text-[12.5px] font-semibold leading-tight text-white">
+                {astronomy.moonName}
+              </div>
+              <div className="tabular-nums mt-0.5 text-[10.5px] font-medium text-cyan-200/85">
+                {astronomy.moonFraction}% iluminada
+              </div>
             </div>
-            <div className="tabular-nums mt-0.5 text-[10.5px] font-medium text-cyan-200/85">
-              {astronomy.moonFraction}% iluminada
-            </div>
+          </div>
+        </div>
+
+        {/* 3 Sleek Rounded Mini-Tiles (matches WeatherView design) */}
+        <div className="grid grid-cols-3 gap-1.5">
+          <div className="flex flex-col items-center gap-0.5 rounded-xl border border-sky-300/[0.08] bg-[#041322]/50 px-1 py-1.5 text-center">
+            <span className="inline-flex items-center gap-1 text-[10px] text-sky-200/65">
+              <Sunrise size={11} className="text-amber-300" />
+              Nascer do sol
+            </span>
+            <span className="tabular-nums text-[12px] font-semibold text-white">
+              {astronomy.sunriseLabel}
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center gap-0.5 rounded-xl border border-sky-300/[0.08] bg-[#041322]/50 px-1 py-1.5 text-center">
+            <span className="inline-flex items-center gap-1 text-[10px] text-sky-200/65">
+              <Sunset size={11} className="text-orange-300" />
+              Pôr do sol
+            </span>
+            <span className="tabular-nums text-[12px] font-semibold text-white">
+              {astronomy.sunsetLabel}
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center gap-0.5 rounded-xl border border-sky-300/[0.08] bg-[#041322]/50 px-1 py-1.5 text-center">
+            <span className="inline-flex items-center gap-1 text-[10px] text-sky-200/65">
+              <Moon size={11} className="text-sky-300" />
+              Nascer da lua
+            </span>
+            <span className="tabular-nums text-[12px] font-semibold text-white">
+              {astronomy.moonriseLabel ?? '—'}
+            </span>
           </div>
         </div>
       </section>
