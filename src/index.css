@@ -58,25 +58,9 @@
   padding-top: calc(env(safe-area-inset-top, 0px) + 0.85rem);
 }
 
-.standalone-top-bar {
-  display: none;
-}
-
 @media (display-mode: standalone) {
   .safe-top {
-    padding-top: calc(env(safe-area-inset-top, 0px) + 2.75rem);
-  }
-
-  .standalone-top-bar {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: calc(env(safe-area-inset-top, 0px) + 2.25rem);
-    background: linear-gradient(to bottom, #041322 72%, rgba(4, 19, 34, 0));
-    pointer-events: none;
-    z-index: 20;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 1.85rem);
   }
 }
 
