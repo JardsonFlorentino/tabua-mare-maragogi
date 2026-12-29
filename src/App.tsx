@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, CloudSun, SlidersHorizontal, Waves } from 'lucide-react'
 import { clampDateISO } from './lib/tideEngine'
 import { useNowMaragogi } from './hooks/useNowMaragogi'
@@ -25,6 +25,16 @@ export default function App() {
 
   const [tab, setTab] = useState<TabKey>('home')
   const [selectedDate, setSelectedDate] = useState<string>(() => clampDateISO(now.dateISO))
+  const prevTodayRef = useRef(now.dateISO)
+
+  // Auto-advance to the new day at midnight if the user was viewing "Hoje"
+  useEffect(() => {
+    const prevToday = prevTodayRef.current
+    if (now.dateISO !== prevToday) {
+      setSelectedDate((curr) => (curr === prevToday ? clampDateISO(now.dateISO) : curr))
+      prevTodayRef.current = now.dateISO
+    }
+  }, [now.dateISO])
 
   const switchTab = (next: TabKey) => {
     setTab(next)

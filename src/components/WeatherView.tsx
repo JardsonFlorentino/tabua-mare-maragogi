@@ -14,6 +14,9 @@ interface WeatherViewProps {
 
 export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherViewProps) {
   const astro = getAstronomyForDate(todayISO)
+  const todayDaily = weather
+    ? (weather.daily.find((d) => d.dateISO === todayISO) ?? weather.daily[0] ?? null)
+    : null
 
   return (
     <div className="flex flex-col gap-3.5 px-3.5 pb-28">
@@ -55,12 +58,20 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
           <section className="relative overflow-hidden rounded-3xl border border-sky-300/[0.15] bg-gradient-to-br from-[#0B3052] via-[#08223C] to-[#06182B] p-4 shadow-[0_14px_34px_rgba(2,10,20,0.4)]">
             <div className="flex items-center justify-between">
               <div>
+                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-200/70">
+                  Hoje • {formatShortDatePT(todayISO).slice(0, -5)}
+                </div>
                 <div className="tabular-nums text-[46px] font-bold leading-none tracking-tight text-white">
                   {weather.current.temp}°
                 </div>
                 <p className="mt-1.5 text-sm font-medium text-cyan-200">
                   {weather.current.description}
                 </p>
+                {todayDaily && (
+                  <p className="tabular-nums mt-1 text-xs text-sky-200/75">
+                    Máx {todayDaily.tempMax}° • Mín {todayDaily.tempMin}° • Chuva {todayDaily.rainProb}%
+                  </p>
+                )}
               </div>
               <WeatherGlyph kind={weather.current.icon} size={56} />
             </div>
@@ -119,7 +130,7 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
 
           {/* 7-day Forecast (Apple Weather style) */}
           {(() => {
-            const weekDays = weather.daily.slice(0, 7)
+            const weekDays = weather.daily.slice(1, 8)
             const weekMin = Math.min(...weekDays.map((d) => d.tempMin))
             const weekMax = Math.max(...weekDays.map((d) => d.tempMax))
             const span = Math.max(1, weekMax - weekMin)
@@ -151,7 +162,7 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
                         {/* Day + date */}
                         <div className="min-w-0">
                           <div className="truncate text-[13px] font-semibold text-white">
-                            {idx === 0 ? 'Hoje' : formatWeekdayPT(day.dateISO).split('-')[0]}
+                            {idx === 0 ? 'Amanhã' : formatWeekdayPT(day.dateISO).split('-')[0]}
                           </div>
                           <div className="text-[11px] text-sky-200/60">
                             {formatShortDatePT(day.dateISO).slice(0, 6)}

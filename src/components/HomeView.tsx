@@ -288,7 +288,9 @@ export function HomeView({
                   </div>
                 </>
               ) : (
-                <div className="text-[11px] text-sky-200/55">Clima offline</div>
+                <div className="text-[11px] text-sky-200/55">
+                  {weather ? 'Sem previsão' : 'Clima offline'}
+                </div>
               )}
             </div>
           </button>

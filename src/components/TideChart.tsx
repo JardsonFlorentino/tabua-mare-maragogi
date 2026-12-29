@@ -180,45 +180,22 @@ export function TideChart({
               strokeDasharray="4 4"
               strokeOpacity="0.62"
             />
-            <text
-              x={VIEW_W - 10}
-              y={walkingY - 4}
-              textAnchor="end"
-              fill="#5EEAD4"
-              fillOpacity="0.9"
-              fontSize="9.5"
-              fontWeight="600"
-              className="tabular-nums"
-            >
-              Limite {walkingMaxHeight.toFixed(2)} m
-            </text>
           </>
         )}
 
-        {/* Horizontal grid lines + labels */}
+        {/* Horizontal grid lines */}
         {Y_TICKS.map((tick) => {
           const y = yForHeight(tick)
           return (
-            <g key={tick}>
-              <line
-                x1={PAD_LEFT}
-                y1={y}
-                x2={PAD_LEFT + PLOT_W}
-                y2={y}
-                stroke="rgba(125, 211, 252, 0.13)"
-                strokeWidth="0.8"
-              />
-              <text
-                x={PAD_LEFT + 7}
-                y={y - 3.5}
-                fill="rgba(186, 230, 253, 0.72)"
-                fontSize="10.5"
-                fontWeight="500"
-                className="tabular-nums"
-              >
-                {tick.toFixed(1)} m
-              </text>
-            </g>
+            <line
+              key={tick}
+              x1={PAD_LEFT}
+              y1={y}
+              x2={PAD_LEFT + PLOT_W}
+              y2={y}
+              stroke="rgba(125, 211, 252, 0.13)"
+              strokeWidth="0.8"
+            />
           )
         })}
 
@@ -232,6 +209,44 @@ export function TideChart({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+
+        {/* Y-axis labels & walking limit label rendered above curve with crisp halo */}
+        {Y_TICKS.map((tick) => (
+          <text
+            key={`lbl-${tick}`}
+            x={PAD_LEFT + 7}
+            y={yForHeight(tick) - 3.5}
+            fill="rgba(186, 230, 253, 0.8)"
+            fontSize="10.5"
+            fontWeight="500"
+            stroke="#06182B"
+            strokeWidth="3"
+            paintOrder="stroke"
+            strokeLinejoin="round"
+            className="tabular-nums"
+          >
+            {tick.toFixed(1)} m
+          </text>
+        ))}
+
+        {showWalkingLine && walkingY < PAD_TOP + PLOT_H && (
+          <text
+            x={VIEW_W - 10}
+            y={walkingY - 4}
+            textAnchor="end"
+            fill="#5EEAD4"
+            fillOpacity="0.95"
+            fontSize="9.5"
+            fontWeight="600"
+            stroke="#06182B"
+            strokeWidth="3"
+            paintOrder="stroke"
+            strokeLinejoin="round"
+            className="tabular-nums"
+          >
+            Limite {walkingMaxHeight.toFixed(2)} m
+          </text>
+        )}
 
         {/* Peak/trough markers */}
         {events.map((ev) => {
