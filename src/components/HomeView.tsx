@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -18,9 +18,9 @@ import {
   MAX_DATE,
   MIN_DATE,
   addDays,
+  formatDayMonthPT,
   formatDuration,
   formatHeight,
-  formatShortDatePT,
   formatWeekdayPT,
   getDayEvents,
   getFilteredWalkingWindows,
@@ -70,6 +70,36 @@ export function HomeView({
 
   const canPrev = selectedDate > MIN_DATE
   const canNext = selectedDate < MAX_DATE
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (pickerOpen) return
+      const active = document.activeElement as HTMLElement | null
+      if (
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'SELECT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.isContentEditable)
+      ) {
+        return
+      }
+      if (e.key === 'ArrowLeft' && canPrev) {
+        onSelectDate(addDays(selectedDate, -1))
+      } else if (e.key === 'ArrowRight' && canNext) {
+        onSelectDate(addDays(selectedDate, 1))
+      } else if (
+        e.key === 'Home' &&
+        !isToday &&
+        now.dateISO >= MIN_DATE &&
+        now.dateISO <= MAX_DATE
+      ) {
+        onSelectDate(now.dateISO)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [pickerOpen, canPrev, canNext, isToday, selectedDate, now.dateISO, onSelectDate])
 
   const handleTopTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     const t = e.touches[0]
@@ -163,7 +193,7 @@ export function HomeView({
       list.push({
         dateISO: iso,
         dayLabel: offset === 1 ? 'Amanhã' : formatWeekdayPT(iso).split('-')[0],
-        shortDate: formatShortDatePT(iso).slice(0, -5),
+        shortDate: formatDayMonthPT(iso),
         bestWindow,
       })
     }
@@ -250,7 +280,7 @@ export function HomeView({
               aria-label="Abrir seletor de data e mês"
               className="flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-semibold text-white transition hover:bg-white/10 active:scale-95"
             >
-              <span className="tabular-nums">{formatShortDatePT(selectedDate).slice(0, -5)}</span>
+              <span className="tabular-nums">{formatDayMonthPT(selectedDate)}</span>
               <ChevronDown size={13} className="text-cyan-300" />
             </button>
 
@@ -430,8 +460,8 @@ export function HomeView({
               </strong>
               {lowestEvent ? ` às ${lowestEvent.time}` : ''}
             </span>
-            <span className="text-[11px] text-sky-200/65">
-              {formatWeekdayPT(selectedDate).split('-')[0]}
+            <span className="tabular-nums text-[11px] text-sky-200/65">
+              {formatWeekdayPT(selectedDate).split('-')[0]} - {formatDayMonthPT(selectedDate)}
             </span>
           </div>
         )}
@@ -440,12 +470,16 @@ export function HomeView({
 
       {/* Main Interactive Curve */}
       <TideChart
+        key={selectedDate}
         dateISO={selectedDate}
         astronomy={astronomy}
         isToday={isToday}
         nowMinute={now.minuteOfDay}
         walkingMaxHeight={settings.walkingMaxHeight}
         showWalkingLine={settings.showWalkingLine}
+        canPrev={canPrev}
+        canNext={canNext}
+        onChangeDay={(delta) => onSelectDate(addDays(selectedDate, delta))}
       />
 
       {/* Chronological Tide Timeline (2x2 balanced cards) */}
@@ -586,14 +620,16 @@ export function HomeView({
       )}
 
       {/* Quick Date & Month Picker Sheet */}
-      <DatePickerSheet
-        open={pickerOpen}
-        selectedDate={selectedDate}
-        now={now}
-        walkingMaxHeight={settings.walkingMaxHeight}
-        onClose={() => setPickerOpen(false)}
-        onSelectDate={onSelectDate}
-      />
+      {pickerOpen && (
+        <DatePickerSheet
+          open
+          selectedDate={selectedDate}
+          now={now}
+          settings={settings}
+          onClose={() => setPickerOpen(false)}
+          onSelectDate={onSelectDate}
+        />
+      )}
     </div>
   )
 }

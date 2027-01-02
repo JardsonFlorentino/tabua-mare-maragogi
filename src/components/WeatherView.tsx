@@ -1,18 +1,19 @@
-import { Droplets, RefreshCw, Sunrise, Sunset, Thermometer, Wind } from 'lucide-react'
+import { Droplets, RefreshCw, Sun, Sunrise, Sunset, Thermometer, Wind } from 'lucide-react'
 import type { WeatherPayload } from '../lib/weather'
 import { getAstronomyForDate } from '../lib/astronomy'
-import { formatShortDatePT, formatWeekdayPT } from '../lib/tideEngine'
+import { addDays, formatDayMonthPT, formatWeekdayPT } from '../lib/tideEngine'
 import { WeatherGlyph } from './WeatherGlyph'
 import { MoonIcon } from './MoonIcon'
 
 interface WeatherViewProps {
   weather: WeatherPayload | null
   loading: boolean
+  refreshError?: string | null
   onRefresh: () => void
   todayISO: string
 }
 
-export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherViewProps) {
+export function WeatherView({ weather, loading, refreshError, onRefresh, todayISO }: WeatherViewProps) {
   const astro = getAstronomyForDate(todayISO)
   const todayDaily = weather
     ? (weather.daily.find((d) => d.dateISO === todayISO) ?? weather.daily[0] ?? null)
@@ -44,6 +45,12 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
         </button>
       </header>
 
+      {refreshError && (
+        <div className="rounded-2xl border border-amber-300/30 bg-amber-400/10 px-3.5 py-2 text-xs font-medium text-amber-200">
+          {refreshError}
+        </div>
+      )}
+
       {!weather ? (
         <div className="rounded-3xl border border-sky-300/[0.12] bg-[#081F36]/85 p-6 text-center backdrop-blur-md">
           <WeatherGlyph kind="partly-cloudy" size={38} className="mx-auto mb-2 opacity-60" />
@@ -59,7 +66,7 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
             <div className="flex items-center justify-between">
               <div>
                 <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-200/70">
-                  Hoje • {formatShortDatePT(todayISO).slice(0, -5)}
+                  Hoje • {formatDayMonthPT(todayISO)}
                 </div>
                 <div className="tabular-nums text-[46px] font-bold leading-none tracking-tight text-white">
                   {weather.current.temp}°
@@ -76,27 +83,34 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
               <WeatherGlyph kind={weather.current.icon} size={56} />
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <div className="rounded-2xl border border-sky-300/[0.08] bg-[#041322]/45 px-2.5 py-2 text-center">
+            <div className="mt-4 grid grid-cols-4 gap-1.5">
+              <div className="rounded-2xl border border-sky-300/[0.08] bg-[#041322]/45 px-2 py-2 text-center">
                 <Thermometer size={14} className="mx-auto mb-1 text-amber-300" />
                 <div className="tabular-nums text-xs font-semibold text-white">
                   {weather.current.feelsLike}°
                 </div>
                 <div className="text-[10px] text-sky-200/60">Sensação</div>
               </div>
-              <div className="rounded-2xl border border-sky-300/[0.08] bg-[#041322]/45 px-2.5 py-2 text-center">
+              <div className="rounded-2xl border border-sky-300/[0.08] bg-[#041322]/45 px-2 py-2 text-center">
                 <Wind size={14} className="mx-auto mb-1 text-cyan-300" />
                 <div className="tabular-nums text-xs font-semibold text-white">
                   {weather.current.windSpeed} km/h
                 </div>
                 <div className="text-[10px] text-sky-200/60">Vento</div>
               </div>
-              <div className="rounded-2xl border border-sky-300/[0.08] bg-[#041322]/45 px-2.5 py-2 text-center">
+              <div className="rounded-2xl border border-sky-300/[0.08] bg-[#041322]/45 px-2 py-2 text-center">
                 <Droplets size={14} className="mx-auto mb-1 text-sky-300" />
                 <div className="tabular-nums text-xs font-semibold text-white">
                   {weather.current.humidity}%
                 </div>
                 <div className="text-[10px] text-sky-200/60">Umidade</div>
+              </div>
+              <div className="rounded-2xl border border-sky-300/[0.08] bg-[#041322]/45 px-2 py-2 text-center">
+                <Sun size={14} className="mx-auto mb-1 text-orange-300" />
+                <div className="tabular-nums text-xs font-semibold text-white">
+                  {todayDaily ? todayDaily.uvMax : '—'}
+                </div>
+                <div className="text-[10px] text-sky-200/60">Índice UV</div>
               </div>
             </div>
           </section>
@@ -130,10 +144,12 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
 
           {/* 7-day Forecast (Apple Weather style) */}
           {(() => {
-            const weekDays = weather.daily.slice(1, 8)
+            const weekDays = weather.daily.filter((d) => d.dateISO > todayISO).slice(0, 7)
+            if (weekDays.length === 0) return null
             const weekMin = Math.min(...weekDays.map((d) => d.tempMin))
             const weekMax = Math.max(...weekDays.map((d) => d.tempMax))
             const span = Math.max(1, weekMax - weekMin)
+            const tomorrowISO = addDays(todayISO, 1)
 
             return (
               <section className="rounded-3xl border border-sky-300/[0.12] bg-[#081F36]/80 p-3.5 backdrop-blur-md">
@@ -150,7 +166,7 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
                 </div>
 
                 <div className="divide-y divide-sky-300/[0.08]">
-                  {weekDays.map((day, idx) => {
+                  {weekDays.map((day) => {
                     const leftPct = ((day.tempMin - weekMin) / span) * 100
                     const widthPct = Math.max(12, ((day.tempMax - day.tempMin) / span) * 100)
 
@@ -162,10 +178,12 @@ export function WeatherView({ weather, loading, onRefresh, todayISO }: WeatherVi
                         {/* Day + date */}
                         <div className="min-w-0">
                           <div className="truncate text-[13px] font-semibold text-white">
-                            {idx === 0 ? 'Amanhã' : formatWeekdayPT(day.dateISO).split('-')[0]}
+                            {day.dateISO === tomorrowISO
+                              ? 'Amanhã'
+                              : formatWeekdayPT(day.dateISO).split('-')[0]}
                           </div>
                           <div className="text-[11px] text-sky-200/60">
-                            {formatShortDatePT(day.dateISO).slice(0, 6)}
+                            {formatDayMonthPT(day.dateISO)}
                           </div>
                         </div>
 

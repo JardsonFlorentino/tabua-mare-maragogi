@@ -21,7 +21,7 @@ const NAV_ITEMS: Array<{ key: TabKey; label: string; Icon: typeof Waves }> = [
 export default function App() {
   const now = useNowMaragogi(15000)
   const { settings, updateSettings } = useSettings()
-  const { weather, loading: weatherLoading, refresh: refreshWeather } = useWeather()
+  const { weather, loading: weatherLoading, refreshError, refresh: refreshWeather } = useWeather()
 
   const [tab, setTab] = useState<TabKey>('home')
   const [selectedDate, setSelectedDate] = useState<string>(() => clampDateISO(now.dateISO))
@@ -72,7 +72,7 @@ export default function App() {
             <CalendarView
               selectedDate={selectedDate}
               now={now}
-              walkingMaxHeight={settings.walkingMaxHeight}
+              settings={settings}
               onPickDate={handlePickFromCalendar}
             />
           )}
@@ -81,6 +81,7 @@ export default function App() {
             <WeatherView
               weather={weather}
               loading={weatherLoading}
+              refreshError={refreshError}
               onRefresh={() => void refreshWeather(true)}
               todayISO={now.dateISO}
             />

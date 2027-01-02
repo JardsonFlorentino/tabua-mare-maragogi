@@ -378,10 +378,15 @@ export function getMonthDomain(year: number, month: number): { min: number; max:
   return { min, max }
 }
 
-export function formatShortDatePT(dateISO: string): string {
-  const { year, month, day } = parseDateISO(dateISO)
+export function formatDayMonthPT(dateISO: string): string {
+  const { month, day } = parseDateISO(dateISO)
   const months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
-  return `${day} ${months[month - 1]} ${year}`
+  return `${day} ${months[month - 1]}`
+}
+
+export function formatShortDatePT(dateISO: string): string {
+  const { year } = parseDateISO(dateISO)
+  return `${formatDayMonthPT(dateISO)} ${year}`
 }
 
 export function formatWeekdayPT(dateISO: string): string {

@@ -1,25 +1,24 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import {
   MAX_DATE,
   MIN_DATE,
   formatMonthYearPT,
-  getLowestDayEvent,
   parseDateISO,
-  toDateISO,
   type MaragogiNow,
 } from '../lib/tideEngine'
+import type { AppSettings } from '../hooks/useSettings'
+import { MonthTideGrid } from './MonthTideGrid'
 
 interface DatePickerSheetProps {
   open: boolean
   selectedDate: string
   now: MaragogiNow
-  walkingMaxHeight: number
+  settings: AppSettings
   onClose: () => void
   onSelectDate: (dateISO: string) => void
 }
 
-const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 const SHORT_MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
 
 const MONTHS_LIST: Array<{ year: number; month: number; key: number; label: string }> = []
@@ -38,7 +37,7 @@ export function DatePickerSheet({
   open,
   selectedDate,
   now,
-  walkingMaxHeight,
+  settings,
   onClose,
   onSelectDate,
 }: DatePickerSheetProps) {
@@ -46,13 +45,6 @@ export function DatePickerSheet({
   const [viewYear, setViewYear] = useState(initial.year)
   const [viewMonth, setViewMonth] = useState(initial.month)
   const activeMonthRef = useRef<HTMLButtonElement | null>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const parsed = parseDateISO(selectedDate)
-    setViewYear(parsed.year)
-    setViewMonth(parsed.month)
-  }, [open, selectedDate])
 
   useEffect(() => {
     if (!open) return
@@ -77,33 +69,6 @@ export function DatePickerSheet({
     setViewYear(Math.floor(nextKey / 12))
     setViewMonth((nextKey % 12) + 1)
   }
-
-  const cells = useMemo(() => {
-    const firstDayWeekday = new Date(Date.UTC(viewYear, viewMonth - 1, 1)).getUTCDay()
-    const daysInMonth = new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate()
-
-    const list: Array<{
-      dateISO: string
-      day: number
-      lowestHeight: number | null
-      goodWalk: boolean
-      bestPool: boolean
-    } | null> = []
-
-    for (let i = 0; i < firstDayWeekday; i++) list.push(null)
-    for (let d = 1; d <= daysInMonth; d++) {
-      const iso = toDateISO(viewYear, viewMonth, d)
-      const lowest = getLowestDayEvent(iso)
-      list.push({
-        dateISO: iso,
-        day: d,
-        lowestHeight: lowest ? lowest.height : null,
-        goodWalk: lowest ? lowest.height <= walkingMaxHeight : false,
-        bestPool: lowest ? lowest.flag === 'baixa_boa' : false,
-      })
-    }
-    return list
-  }, [viewYear, viewMonth, walkingMaxHeight])
 
   if (!open) return null
 
@@ -198,69 +163,18 @@ export function DatePickerSheet({
           </button>
         </div>
 
-        {/* Weekday labels */}
-        <div className="mb-1.5 grid grid-cols-7 text-center text-[10.5px] font-semibold uppercase tracking-wide text-sky-200/55">
-          {WEEKDAYS.map((wd) => (
-            <div key={wd} className="py-1">
-              {wd}
-            </div>
-          ))}
-        </div>
-
-        {/* Days Grid */}
-        <div className="grid grid-cols-7 gap-1.5">
-          {cells.map((cell, idx) => {
-            if (!cell) return <div key={`empty-${idx}`} />
-            const isSelected = cell.dateISO === selectedDate
-            const isToday = cell.dateISO === now.dateISO
-            return (
-              <button
-                key={cell.dateISO}
-                type="button"
-                onClick={() => {
-                  onSelectDate(cell.dateISO)
-                  onClose()
-                }}
-                className={`flex min-h-[48px] flex-col items-center justify-between rounded-xl border px-0.5 py-1.5 transition active:scale-95 ${
-                  isSelected
-                    ? 'border-cyan-300 bg-cyan-400/20 text-white shadow-[0_0_0_1px_rgba(34,211,238,0.28)]'
-                    : isToday
-                      ? 'border-amber-300/65 bg-amber-400/10 text-white'
-                      : 'border-sky-300/[0.06] bg-white/[0.025] text-slate-200 hover:bg-sky-300/[0.08]'
-                }`}
-              >
-                <span className="tabular-nums text-[12.5px] font-semibold leading-none">
-                  {cell.day}
-                </span>
-                <span className="tabular-nums text-[9.5px] font-medium text-sky-100/75">
-                  {cell.lowestHeight !== null ? cell.lowestHeight.toFixed(2) : '—'}
-                </span>
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    cell.bestPool
-                      ? 'bg-teal-300'
-                      : cell.goodWalk
-                        ? 'bg-sky-300'
-                        : 'bg-amber-300/75'
-                  }`}
-                />
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Mini legend */}
-        <div className="mt-3 flex items-center justify-center gap-4 text-[10.5px] text-sky-200/70">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-teal-300" /> Ideal (dia)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-sky-300" /> ≤ {walkingMaxHeight.toFixed(2)}m
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-300/75" /> Mais alta
-          </span>
-        </div>
+        <MonthTideGrid
+          viewYear={viewYear}
+          viewMonth={viewMonth}
+          selectedDate={selectedDate}
+          todayISO={now.dateISO}
+          settings={settings}
+          compact
+          onSelectDate={(iso) => {
+            onSelectDate(iso)
+            onClose()
+          }}
+        />
       </div>
     </div>
   )
